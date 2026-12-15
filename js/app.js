@@ -209,7 +209,7 @@
   };
 
 
-  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch>'+ic("play")+' Watch edit</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
+  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch>'+ic("play")+' Watch story</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
   R.login = () => hdr("") + '<div class="body form-body">' +
     '<h2 class="big">Welcome back</h2><p class="mut lead">Log in to share and request items in your neighborhood.</p>' +
     '<label class="fld"><span>Email or phone</span><input id="lg-email" type="email" value="mert@askida.app" autocomplete="off"></label>' +

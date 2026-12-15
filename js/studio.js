@@ -15,7 +15,7 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='f'&&!e.target.closest('input,textarea')&&!e.ctrlKey&&!e.metaKey)document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 },true);
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-watch]')){dialog.showModal();video.src=e.target.closest('[data-film]')?'media/film.mp4':'media/reel.mp4';video.play().catch(()=>{})}
+ if(e.target.closest('[data-watch]')){dialog.showModal();video.src=e.target.closest('[data-film]')?'media/film.mp4':(matchMedia('(orientation: portrait)').matches?'media/reel.mp4?v=46':'media/ferry-story.mp4');video.play().catch(()=>{})}
  if(e.target===dialog||e.target.closest('#watch button'))dialog.close();
  const it=e.target.closest('[data-view]');
  if(it){Proto.openItem(it.dataset.view);document.body.classList.remove('drawer-open')}
@@ -33,7 +33,7 @@ function render(){
  (i===0?'<button class="journey-link" data-jump="journey">'+ic('truck')+' Try the six-step handoff '+ic('arrow-r')+'</button><h4>Try a demo account</h4>'+['Mert Yılmaz','Ayşe T.'].map((n,j)=>'<button class="persona" data-ctl="role" data-role="'+(j?'donor':'recipient')+'"><i></i><span><b>'+n+'</b><small>'+(j?'Donor · Share an item':'Recipient · Find an item')+'</small></span>'+ic('arrow-r')+'</button>').join(''):
  '<h4>Try it on the phone</h4>'+s.try.map(t=>'<div class="task">'+ic('pointer')+'<span>'+t+'</span></div>').join('')+'<details><summary>Why it matters</summary><p>'+s.why+'</p></details>')+
  (items.length?'<h4 class="nearby">'+ic('pin')+' Nearby listings <button data-jump="explore">See all →</button></h4><div class="samples"></div><small>Demo listings · Generated photos</small>':'')+
- '<button class="movie" data-watch>'+ic('play')+'<span>Watch the edit<small>Askıda’n · 15 sec</small></span>'+ic('expand')+'</button><button data-watch data-film class="full-film">Original film · 1:20 ↗</button>')+
+ '<button class="movie" data-watch>'+ic('play')+'<span>Watch the story<small>Askıda’n · 46 sec</small></span>'+ic('expand')+'</button><button data-watch data-film class="full-film">Original film · 1:20 ↗</button>')+
  '<div class="mobilelist"><h4>All screens</h4>'+nav.outerHTML+'</div>';
  if(writing){
   const ta=details.querySelector('textarea'), k='askidan-note-'+s.id;
