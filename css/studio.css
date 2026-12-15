@@ -96,6 +96,6 @@ body.present .panel{display:none}
 .persona i{background:url(../media/role2.png) center/cover}.persona+.persona i{background:url(../media/role1.png) center/cover}
 .hero{background:#e5f2d9}.slide:first-child .slide-art{background:url(../media/groceries.png) center/contain no-repeat;border-radius:0}
 .full-film{display:block;margin:14px auto 4px;color:var(--accent);font:700 13px var(--f-ui)}
-#watch:has(video[src*="film"]) video,#watch:has(video[src*="ferry-story"]) video{width:min(92vw,155vh);height:auto}
+#watch:has(video[src*="askidan-piano"]) video,#watch:has(video[src*="film"]) video,#watch:has(video[src*="ferry-story"]) video{width:min(92vw,155vh);height:auto}
 @media(min-width:761px){.mini-play{display:none}}
 @media(max-width:760px){.stage{background:var(--a-bg)}}
