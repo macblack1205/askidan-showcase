@@ -25,8 +25,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage off */ } },
   };
-  const scene = new URLSearchParams(location.search).get("scene");
-  const KEY = "askida-showcase-v1";
+  const KEY = "askida-studio-v3";
 
   function freshState() {
     return {
@@ -60,7 +59,7 @@
         ] },
       ],
       notifs: [
-        { id: "n1", icon: "truck", title: "Pickup on Thursday", text: "Camel Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["chat", { t: "t1" }], unread: true },
+        { id: "n1", icon: "truck", title: "Pickup on Thursday", text: "Navy Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["chat", { t: "t1" }], unread: true },
         { id: "n2", icon: "apple", title: "New food donation nearby", text: "Evening Pastry Box, 0.5 km away in Moda", time: "35 min", go: ["item", { id: "bread" }], unread: true },
         { id: "n3", icon: "leaf", title: "Your donation was delivered", text: "Your prep books reached a student in Göztepe.", time: "9 d", go: ["tracking", {}] },
         { id: "n4", icon: "shield", title: "You're verified", text: "Kadıköy Municipality Social Support approved your account.", time: "12 d", go: ["profile", {}] },
@@ -90,17 +89,13 @@
       ],
       dnotifs: [
         { id: "dn1", icon: "users", title: "4 new requests", text: "Brass Pendant Lamp and Pour-over Coffee Set", time: "20 min", go: ["incoming", {}], unread: true },
-        { id: "dn2", icon: "truck", title: "Pickup on Thursday", text: "Camel Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["dchat", { t: "dt1" }], unread: true },
+        { id: "dn2", icon: "truck", title: "Pickup on Thursday", text: "Navy Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["dchat", { t: "dt1" }], unread: true },
         { id: "dn3", icon: "leaf", title: "Your school bag reached a student", text: "A 3rd grader in Göztepe got the bag you gave last month.", time: "6 d", go: ["dprofile", {}] },
       ],
     };
   }
-  let S = scene ? freshState() : LS.get(KEY) || freshState();
-  if (["explore","item","request"].includes(scene)) {
-    S.requests.shift(); S.list = {}; S.threads.shift(); S.notifs.shift();
-    S.inc.pop(); S.dthreads.shift();
-  }
-  function save() { if (scene) return; LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: null })) })); }
+  let S = LS.get(KEY) || freshState();
+  function save() { LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: null })) })); }
 
   const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0, agree: false });
   let ui = freshUI();
@@ -182,11 +177,39 @@
      ====================================================================== */
   const R = {}, M = {};
 
-  R.welcome = () => '<div class="body welcome">' +
-    '<div class="w-top"><div class="w-logo">' + ART.logo("#B67B4C") + '</div><div class="w-name">Askıda’n</div><p class="w-tag">Share, Support,<br>Reduce Waste.</p></div>' +
-    '<div class="w-ill">' + ART.welcome() + "</div>" +
-    '<div class="w-cta"><button class="btn" data-go="login">Log In</button><button class="btn ghost" data-go="signup">Sign Up</button><button class="link" data-act="guest">Explore as a Guest ' + ic("arrow-r") + "</button></div></div>";
+  const freshRoute = () => ({step:0, food:true, courier:true, code:String(Math.floor(1000+Math.random()*9000))});
+  R.journey = () => {
+    const r=S.route || (S.route=freshRoute()), i=r.step;
+    const title=r.food?'Evening pastry box':'Denim jacket';
+    const place=r.food?'Moda Bakery':'Caferağa partner desk';
+    const time=r.food?'19:00':'17:30';
+    const roles=['Beneficiary','Platform admin',r.food?'Business partner':'Donor','Beneficiary',r.courier?'Volunteer courier':'Partner desk','Beneficiary','Community impact'];
+    const steps=['Join','Verify','Give','Match','Deliver','Confirm'];
+    const heads=['Meet Mehmet','Review the application','What can you share?','A match for Mehmet',r.courier?'Deliver the parcel':'Check the pickup code','Did it arrive?','Handoff complete'];
+    const copy=[
+      'Mehmet is looking for support for his family in Kadıköy. Start his demo application.',
+      'Zeynep checks the application for the municipality. Only the verifier sees these details.',
+      'Choose an offer from a local bakery or from Ayşe, a teacher in Caferağa.',
+      'Choose how to receive the item. The donor sees only “Verified neighbor”.',
+      r.courier?'Collect the parcel and meet the recipient at the public handoff point in Moda.':'Ask the recipient for the code shown on their match card.',
+      'Mehmet checks the parcel before confirming receipt. The donor gets an anonymous thank-you.',
+      'Both sides confirmed. The exchange now counts toward this demo’s impact.'
+    ];
+    const buttons=['Submit application','Approve demo account','Publish offer','Request this item',r.courier?'Confirm delivery':'Confirm collection','Confirm receipt','Try another handoff'];
+    const row=(a,b)=>'<div class="rline"><span>'+a+'</span><strong>'+b+'</strong></div>';
+    const option=(a,b,yes,key)=>'<button class="route-choice '+(yes?'chosen':'')+'" data-act="routeChoice" data-value="'+key+'">'+ic(yes?'check':'box')+'<span><b>'+a+'</b><small>'+b+'</small></span></button>';
+    let content='';
+    if(i<2)content=row('Applicant','Mehmet · 45')+row('District','Kadıköy')+row('Household','3 children')+row('Documents',i?'Checked':'Sample ID attached');
+    if(i===2)content=option('Moda Bakery','Evening pastry box · 19:00',r.food,'food')+option('Ayşe · Donor','Denim jacket · Size M',!r.food,'coat');
+    if(i===3)content=option('Volunteer delivery','Meet at Moda community point',r.courier,'deliver')+option('Collect in person',place,!r.courier,'collect');
+    if(i===4)content=row('From',place)+row('Recipient','Verified neighbor')+row('Time',time)+'<label class="fld"><span>Enter demo code '+r.code+'</span><input id="routePin" inputmode="numeric" maxlength="4" placeholder="4 digits"></label>';
+    if(i===5)content=row('From',place)+row('Status',r.courier?'Delivered':'Collected');
+    if(i===6)content=row('Confirmed handoffs',S.routeCount||0)+row('Volunteer deliveries',S.deliveries||0);
+    return hdr("Community handoff")+'<div class="body route"><div class="rsteps">'+steps.map((v,n)=>'<span class="'+(n<=i?'lit':'')+'">'+v+'</span>').join('')+'</div><div class="roleflag"><img alt="" src="media/role'+[2,5,r.food?3:1,2,r.courier?4:3,2,1][i]+'.png">'+roles[i]+' · Demo</div><h2 class="big">'+heads[i]+'</h2><p class="mut">'+copy[i]+'</p>'+(i>=2?'<div class="parcel"><img src="items/'+(r.food?'pastries':'denim')+'.jpg" alt=""><b>'+title+'</b></div>':'')+content+'</div><div class="cta-bar"><button class="btn" data-act="routeNext">'+buttons[i]+ic('arrow-r')+'</button></div>';
+  };
 
+
+  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch>'+ic("play")+' Watch edit</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
   R.login = () => hdr("") + '<div class="body form-body">' +
     '<h2 class="big">Welcome back</h2><p class="mut lead">Log in to share and request items in your neighborhood.</p>' +
     '<label class="fld"><span>Email or phone</span><input id="lg-email" type="email" value="mert@askida.app" autocomplete="off"></label>' +
@@ -251,7 +274,7 @@
     const near = allItems().slice().sort((a, b) => (a.mine ? -1 : b.mine ? 1 : a.km - b.km)).slice(0, 8);
     const ess = allItems().filter((i) => !i.mine && A.ESSENTIAL.indexOf(i.cat) > -1).sort((a, b) => a.km - b.km).slice(0, 3);
     const slides = [
-      ["Support someone in your neighborhood today.", ART.hero(), "explore"],
+      [allItems().filter(x=>!x.mine && lstate(x.id)==="live").length + " offers near you. Explore the map →", ART.hero(), "explore"],
       ["Food and clothing get priority matching.", ART.item("apples"), "limits"],
       ["Your requests stay private. Pick up at a partner point.", '<span class="hero-lock">' + ic("lock") + "</span>", "limits"],
     ];
@@ -259,7 +282,7 @@
       ? '<button class="allow" data-go="limits"><span class="allow-t"><b>' + (A.TOTAL - u.total) + " of " + A.TOTAL + "</b> requests left in " + MONTH + '</span><span class="allow-a">' + u.active + "/" + A.MAX_ACTIVE + " active " + ic("chev-r") + "</span>" + bar(u.total, A.TOTAL) + "</button>"
       : '<button class="allow guest" data-go="signup"><span class="allow-t"><b>Browsing as a guest.</b> Sign up to request items.</span>' + ic("chev-r") + "</button>";
     return '<div class="body has-tab top-pad">' +
-      '<div class="brand-row"><span class="brand">' + ART.logo("#B67B4C") + "<b>Askıda’n</b></span>" +
+      '<div class="brand-row"><span class="brand">' + '<img class="logo" src="media/tag.png" alt="">' + "<b>Askıda’n</b></span>" +
       '<button class="ib bell" data-go="notifications" aria-label="Notifications">' + ic("bell") + (unread ? '<i class="dot"></i>' : "") + "</button></div>" +
       '<button class="loc" data-act="loc">' + ic("pin") + "Istanbul, " + esc(S.hood) + ic("chev-d") + "</button>" +
       '<div class="hero"><div class="hero-track" id="heroTrack">' + slides.map((s) => '<div class="slide" data-go="' + s[2] + '"' + (s[2] === "explore" ? ' data-tab="explore"' : "") + '><p>' + s[0] + '</p><div class="slide-art">' + s[1] + "</div></div>").join("") + '</div><div class="dots" id="heroDots">' + slides.map((_, i) => "<i" + (i === 0 ? ' class="on"' : "") + "></i>").join("") + "</div></div>" +
@@ -366,7 +389,6 @@
   R.requested = (p) => {
     const r = S.requests.find((x) => x.id === p.rid) || S.requests.find((x) => x.item) || S.requests[0];
     const inf = reqInfo(r), accepted = r.status !== "pending";
-    if (scene === "requested" && r.id === "r1") return '<div class="body done-body top-pad"><div class="burst"><span class="burst-c">' + ic("check") + '</span></div><h1 class="big center">Pickup scheduled</h1><p class="mut center lead">Thursday at 18:00</p><div class="sum">' + art(inf.it,"mini-art") + '<div><b>' + esc(inf.title) + '</b><span class="mut">' + esc(r.point) + '</span></div></div><div style="text-align:center;padding:32px 0;margin:24px 0;background:#e6eddf;border-radius:22px">Your pickup code<strong style="display:block;font:600 44px Fraunces;margin:12px">' + r.code + '</strong>Show this at the partner point.</div><button class="btn" data-go="chat" data-p="' + P({t:"t1"}) + '">Message Ayşe</button></div>';
     return '<div class="body done-body top-pad">' +
       '<div class="burst"><span class="burst-c">' + ic("check") + "</span></div>" +
       '<h1 class="big center">Request sent</h1><p class="mut center lead">We sent your request to ' + esc(inf.donor === "anon" ? "the donor" : who(inf.donor).name.replace(/\.$/, "")) + ". You'll get a notification when they accept.</p>" +
@@ -605,7 +627,7 @@
     const w = waitingAll(), items = donorItems(), im = impact(), nItems = new Set(w.map((q) => q.item)).size;
     const unread = S.dnotifs.some((x) => x.unread);
     return '<div class="body has-tab top-pad">' +
-      '<div class="brand-row"><span class="brand">' + ART.logo("#B67B4C") + "<b>Askıda’n</b></span>" +
+      '<div class="brand-row"><span class="brand">' + '<img class="logo" src="media/tag.png" alt="">' + "<b>Askıda’n</b></span>" +
       '<button class="ib bell" data-go="notifications" aria-label="Notifications">' + ic("bell") + (unread ? '<i class="dot"></i>' : "") + "</button></div>" +
       '<div class="hello"><span class="av av-lg" style="--tone:#A8B69A">AT</span><div><span class="mut small">' + greet + ',</span><b>Ayşe</b></div><span class="vchip">' + ic("shield") + "Verified donor</span></div>" +
       (w.length
@@ -810,6 +832,19 @@
 
   /* ---------- Actions ---------- */
   const ACT = {
+    routeChoice(t){
+      const v=t.dataset.value;
+      if(S.route.step===2)S.route.food=v==="food";
+      if(S.route.step===3)S.route.courier=v==="deliver";
+      save();refresh();
+    },
+    routeNext(){
+      const r=S.route;
+      if(r.step===4 && $("#routePin").value!==r.code){toast("Check the four digits and try again");return;}
+      $("#toast").classList.remove("show"); if(r.step===5){S.routeCount=(S.routeCount||0)+1;if(r.courier)S.deliveries=(S.deliveries||0)+1;}
+      if(r.step===6)S.route=freshRoute();else r.step++;
+      save();refresh();
+    },
     toast: (t) => toast(t.dataset.msg),
     guest: () => { S.guest = true; S.loggedIn = false; S.role = "recipient"; save(); reset([["home"]]); toast("You're browsing as a guest"); },
     login: (t) => { S.loggedIn = true; S.guest = false; S.role = t && t.dataset.r === "donor" ? "donor" : "recipient"; save(); reset([[homeId()]]); toast(isDonor() ? "Welcome back, Ayşe" : "Welcome back, Mert"); },
@@ -874,7 +909,7 @@
     cancelReq: (t) => { const r = S.requests.find((x) => x.id === t.dataset.id); if (!r) return; r.status = "cancelled"; save(); refresh(); toast("Request cancelled. One active slot is free again."); },
     donateTab: () => { ui.draft = ui.draft || newDraft(); go("donate", {}, "up"); },
     pickPhoto: () => { const i = $("#photoIn"); if (i) i.click(); },
-    samplePhoto: () => { const d = ui.draft; if (!d.cat) d.cat = "clothing"; d.art = A.CAT_ART[d.cat]; d.photo = null; if (!d.title) d.title = d.cat === "clothing" ? "Knit Sweater" : ""; refresh(); },
+    samplePhoto: () => { const d = ui.draft; if (!d.cat) d.cat = "clothing"; d.art = A.CAT_ART[d.cat]; d.photo = "items/denim.jpg"; if (!d.title) d.title = d.cat === "clothing" ? "Denim Jacket" : ""; refresh(); },
     dCat: (t) => { const d = ui.draft; d.cat = t.dataset.cat; if (d.art) d.art = A.CAT_ART[d.cat]; d.err = ""; refresh(); },
     dPick: (t) => {
       const d = ui.draft, k = t.dataset.k, v = t.dataset.v;
@@ -978,14 +1013,14 @@
   /* ---------- Jump to any screen (navigator, deep links) ---------- */
   function jump(id, mode) {
     if (!R[id]) id = "welcome";
-    const onboarding = ["welcome", "login", "signup", "verify"].indexOf(id) > -1;
-    if (!onboarding && !S.loggedIn && !S.guest) { S.loggedIn = true; save(); }
+    const onboarding = ["welcome", "login", "signup", "verify","journey"].indexOf(id) > -1;
+    if (!onboarding && (!S.loggedIn || S.guest)) { S.guest=false; S.loggedIn=true; save(); }
     if (onboarding && id !== "welcome") ui.verifyStage = id === "verify" ? 1 : ui.verifyStage;
-    const req = scene === "request" ? itemById("jacket") : firstRequestable();
+    const req = firstRequestable();
     const lastReq = S.requests.find((r) => r.item) || S.requests[0];
     const map = {
-      welcome: [["welcome"]], login: [["welcome"], ["login"]], signup: [["welcome"], ["signup"]], terms: [["welcome"], ["signup"], ["terms", { from: "signup" }]], verify: [["welcome"], ["signup"], ["verify"]],
-      home: [["home"]], explore: [["explore"]], item: [["home"], ["item", { id: scene ? "jacket" : "sweater" }]],
+      journey: [["welcome"],["journey"]], welcome: [["welcome"]], login: [["welcome"], ["login"]], signup: [["welcome"], ["signup"]], terms: [["welcome"], ["signup"], ["terms", { from: "signup" }]], verify: [["welcome"], ["signup"], ["verify"]],
+      home: [["home"]], explore: [["explore"]], item: [["home"], ["item", { id: "sweater" }]],
       request: [["home"], ["item", { id: req.id }], ["request", { id: req.id }]], requested: [["home"], ["requested", { rid: lastReq.id }]],
       donate: [["home"], ["donate", {}, true]], donated: [["home"], ["donated", { did: S.donations[0].id }]],
       tracking: [["profile"], ["tracking"]], messages: [["messages"]], chat: [["messages"], ["chat", { t: "t1" }]],
@@ -1019,7 +1054,9 @@
   S.requests.forEach((r) => { if (r.status === "pending") scheduleAccept(r.id); });
   S.donations.forEach((d) => { if (d.step === 1) scheduleMatch(d.id); });
 
-  window.Proto = { jump: jump, resetDemo: resetDemo, setRole: setRole, role: () => S.role, current: () => (top() ? top().id : null), back: back };
+  window.Proto = { nearby:()=>allItems().filter(i=>!i.mine && lstate(i.id)==="live").sort((a,b)=>a.km-b.km),
+    openItem(id){ S.role="recipient"; if(!S.loggedIn) S.guest=true; reset([["home"],["item",{id}]]); },
+    jump: jump, resetDemo: resetDemo, setRole: setRole, role: () => S.role, current: () => (top() ? top().id : null), back: back };
 
   /* ======================================================================
      PRESENTER SHELL (navigator, caption, scaling, present mode, hints)
@@ -1052,7 +1089,7 @@
     const wrap = $("#phoneWrap"); if (!wrap) return;
     if (body.classList.contains("mobile")) { wrap.style.removeProperty("--s"); return; }
     const stage = $(".stage"), cap = $("#caption");
-    const h = stage.clientHeight - (cap ? cap.offsetHeight : 0) - 48, w = stage.clientWidth - 40;
+    const h = stage.clientHeight - (body.classList.contains("present") ? 56 : 100), w = stage.clientWidth - (body.classList.contains("present") ? 520 : 40);
     const s = Math.max(0.42, Math.min(body.classList.contains("present") ? 1.25 : 1, h / 872, w / 418));
     wrap.style.setProperty("--s", s.toFixed(3));
   }
@@ -1073,7 +1110,7 @@
     const c = e.target.closest("[data-ctl]"); if (!c) return;
     const k = c.dataset.ctl;
     if (k === "hints") setHints(!appEl.classList.contains("hints"));
-    if (k === "present") location.href="index.html";
+    if (k === "present") setPresent(!body.classList.contains("present"));
     if (k === "reset") resetDemo();
     if (k === "role") setRole(c.dataset.role);
     if (k === "drawer") body.classList.toggle("drawer-open");
@@ -1084,29 +1121,16 @@
     else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
     else if (e.key === "Escape") { if ($("#sheet").classList.contains("show")) closeSheet(); else if (body.classList.contains("present")) setPresent(false); else body.classList.remove("drawer-open"); }
     else if (e.key === "h" || e.key === "H") setHints(!appEl.classList.contains("hints"));
-    else if (e.key === "p" || e.key === "P") location.href="index.html";
+    else if (e.key === "p" || e.key === "P") setPresent(!body.classList.contains("present"));
   });
   window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (R[id] && id !== top().id) jump(id); });
 
   /* ---------- Boot ---------- */
-  if (scene) {
-    ui.sel = "jacket";
-    if (scene === "donate") {
-      const coat = itemById("jacket");
-      ui.draft = Object.assign(newDraft(), {photo:coat.photo,title:coat.title,cat:coat.cat,desc:coat.desc,cond:coat.cond,qty:coat.qty});
-      S.list.jacket = "removed";
-    }
-    document.addEventListener("keydown", e => {
-      if (e.key !== "Escape" && e.target.closest("input,textarea,select,[contenteditable]")) return;
-      if (["ArrowLeft","ArrowRight","Escape","f","F","p","P"].includes(e.key)) {
-        e.preventDefault(); e.stopImmediatePropagation(); parent.postMessage({key:e.key},"*");
-      }
-    },true);
-  }
   buildNav();
   setMobile();
-  const start = scene || location.hash.slice(1);
+  const start = location.hash.slice(1);
   jump(R[start] ? start : "welcome", "none");
   fit();
   setTimeout(fit, 300);
 })();
+
