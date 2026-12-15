@@ -102,7 +102,7 @@
   // Each presentation stop gets an independent, disposable copy of the demo.
   const stage = window.parent !== window && new URLSearchParams(location.search).get("stage");
   let S = stage ? freshState() : LS.get(KEY) || freshState();
-  if (stage === "item" || stage === "donate") {
+  if (["explore","item","donate"].includes(stage)) {
     S.requests = S.requests.filter(r => r.item !== "jacket");
     S.inc = S.inc.filter(r => r.item !== "jacket");
     delete S.list.jacket;
@@ -223,7 +223,7 @@
   };
 
 
-  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch="en">'+ic("play")+' Watch the film</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
+  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch="en">'+ic("play")+' <span>Watch the film<small class="availability"></small></span></button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
   R.login = () => hdr("") + '<div class="body form-body">' +
     '<h2 class="big">Welcome back</h2><p class="mut lead">Log in to share and request items in your neighborhood.</p>' +
     '<label class="fld"><span>Email or phone</span><input id="lg-email" type="email" value="mert@askida.app" autocomplete="off"></label>' +
@@ -1148,6 +1148,16 @@
   setMobile();
   if (stage) {
     body.classList.add("on-stage");
+    if (stage === "explore") ui.sel = "jacket";
+    const screens = {donate:["donate","dashboard"],explore:["explore","limits"],chat:["chat","dchat"]};
+    window.addEventListener("message", e => {
+      if (e.source !== parent || e.data?.type !== "show-view" || !screens[stage]?.includes(e.data.screen)) return;
+      closeSheet();
+      jump(e.data.screen);
+    });
+    window.addEventListener("proto:screen", e => {
+      parent.postMessage({type:"stage-screen",screen:e.detail.id}, "*");
+    });
     if (stage === "donate") {
       const {title,photo,desc,hood,cat,qty,cond} = itemById("jacket");
       ui.draft = {...newDraft(), title, photo, desc, hood, cat, qty, cond, step:3, ok:true};
@@ -1165,4 +1175,3 @@
   fit();
   setTimeout(fit, 300);
 })();
-
