@@ -1,3 +1,8 @@
+
+  // fill static icons
+  document.querySelectorAll("[data-icon]").forEach(function (el) { el.outerHTML = ART.icon(el.getAttribute("data-icon")); });
+  document.getElementById("tbMark").innerHTML = '<img class="logo" alt="" src="media/tag.png">';
+
 /* Askıda’n prototype: the app (screens, navigation, demo data) and the presenter shell. */
 (function () {
   "use strict";
@@ -59,7 +64,7 @@
         ] },
       ],
       notifs: [
-        { id: "n1", icon: "truck", title: "Pickup on Thursday", text: "Navy Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["chat", { t: "t1" }], unread: true },
+        { id: "n1", icon: "truck", title: "Pickup on Thursday", text: "Camel Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["chat", { t: "t1" }], unread: true },
         { id: "n2", icon: "apple", title: "New food donation nearby", text: "Evening Pastry Box, 0.5 km away in Moda", time: "35 min", go: ["item", { id: "bread" }], unread: true },
         { id: "n3", icon: "leaf", title: "Your donation was delivered", text: "Your prep books reached a student in Göztepe.", time: "9 d", go: ["tracking", {}] },
         { id: "n4", icon: "shield", title: "You're verified", text: "Kadıköy Municipality Social Support approved your account.", time: "12 d", go: ["profile", {}] },
@@ -89,13 +94,13 @@
       ],
       dnotifs: [
         { id: "dn1", icon: "users", title: "4 new requests", text: "Brass Pendant Lamp and Pour-over Coffee Set", time: "20 min", go: ["incoming", {}], unread: true },
-        { id: "dn2", icon: "truck", title: "Pickup on Thursday", text: "Navy Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["dchat", { t: "dt1" }], unread: true },
+        { id: "dn2", icon: "truck", title: "Pickup on Thursday", text: "Camel Wool Coat · Caferağa Social Support Point, 18:00", time: "1 h", go: ["dchat", { t: "dt1" }], unread: true },
         { id: "dn3", icon: "leaf", title: "Your school bag reached a student", text: "A 3rd grader in Göztepe got the bag you gave last month.", time: "6 d", go: ["dprofile", {}] },
       ],
     };
   }
   let S = LS.get(KEY) || freshState();
-  function save() { LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: null })) })); }
+  function save() { LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: i.photo?.startsWith("items/") ? i.photo : null })) })); }
 
   const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0, agree: false });
   let ui = freshUI();
@@ -205,11 +210,11 @@
     if(i===4)content=row('From',place)+row('Recipient','Verified neighbor')+row('Time',time)+'<label class="fld"><span>Enter demo code '+r.code+'</span><input id="routePin" inputmode="numeric" maxlength="4" placeholder="4 digits"></label>';
     if(i===5)content=row('From',place)+row('Status',r.courier?'Delivered':'Collected');
     if(i===6)content=row('Confirmed handoffs',S.routeCount||0)+row('Volunteer deliveries',S.deliveries||0);
-    return hdr("Community handoff")+'<div class="body route"><div class="rsteps">'+steps.map((v,n)=>'<span class="'+(n<=i?'lit':'')+'">'+v+'</span>').join('')+'</div><div class="roleflag"><img alt="" src="media/role'+[2,5,r.food?3:1,2,r.courier?4:3,2,1][i]+'.png">'+roles[i]+' · Demo</div><h2 class="big">'+heads[i]+'</h2><p class="mut">'+copy[i]+'</p>'+(i>=2?'<div class="parcel"><img src="items/'+(r.food?'pastries':'denim')+'.jpg" alt=""><b>'+title+'</b></div>':'')+content+'</div><div class="cta-bar"><button class="btn" data-act="routeNext">'+buttons[i]+ic('arrow-r')+'</button></div>';
+    return hdr("Community handoff")+'<div class="body route"><div class="rsteps">'+steps.map((v,n)=>'<span class="'+(n<=i?'lit':'')+'">'+v+'</span>').join('')+'</div><div class="roleflag"><img alt="" src="media/role'+[2,5,r.food?3:1,2,r.courier?4:3,2,1][i]+'.webp">'+roles[i]+' · Demo</div><h2 class="big">'+heads[i]+'</h2><p class="mut">'+copy[i]+'</p>'+(i>=2?'<div class="parcel"><img src="items/'+(r.food?'pastries':'denim')+'.jpg" alt=""><b>'+title+'</b></div>':'')+content+'</div><div class="cta-bar"><button class="btn" data-act="routeNext">'+buttons[i]+ic('arrow-r')+'</button></div>';
   };
 
 
-  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch>'+ic("play")+' Watch story</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
+  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch="edit">'+ic("play")+' Watch the edit</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
   R.login = () => hdr("") + '<div class="body form-body">' +
     '<h2 class="big">Welcome back</h2><p class="mut lead">Log in to share and request items in your neighborhood.</p>' +
     '<label class="fld"><span>Email or phone</span><input id="lg-email" type="email" value="mert@askida.app" autocomplete="off"></label>' +
@@ -721,7 +726,9 @@
     if (TAB_SCREENS.indexOf(entry.id) > -1) el.classList.add("with-tab");
     return el;
   }
+  let transition;
   function show(mode) {
+    if (transition) { transition(); transition = null; }
     const entry = top();
     cleanups.forEach((f) => f()); cleanups = [];
     $$(".scr", layer).forEach((s) => { if (s !== current) s.remove(); });
@@ -733,21 +740,25 @@
     syncChrome(entry);
     if (!old) return;
     if (mode === "none" || reduced) { old.remove(); return; }
-    const ease = "cubic-bezier(.2,.8,.2,1)", o = { duration: 360, easing: ease, fill: "forwards" };
+    const ease = "cubic-bezier(.2,.8,.2,1)", o = { duration: 275, easing: ease, fill: "forwards" };
     let a, n;
-    if (mode === "push") { a = [{ transform: "translateX(0)" }, { transform: "translateX(-28%)", filter: "brightness(.94)" }]; n = [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }]; }
-    else if (mode === "pop") { a = [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }]; n = [{ transform: "translateX(-28%)", filter: "brightness(.94)" }, { transform: "translateX(0)", filter: "brightness(1)" }]; }
+    if (mode === "push") { a = [{ transform: "translateX(0)" }, { transform: "translateX(-28%)" }]; n = [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }]; }
+    else if (mode === "pop") { a = [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }]; n = [{ transform: "translateX(-28%)" }, { transform: "translateX(0)" }]; }
     else if (mode === "up") { a = [{ opacity: 1 }, { opacity: 1 }]; n = [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }]; }
     else if (mode === "down") { a = [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }]; n = [{ opacity: 1 }, { opacity: 1 }]; }
-    else { a = [{ opacity: 1 }, { opacity: 0 }]; n = [{ opacity: 0, transform: "scale(.99)" }, { opacity: 1, transform: "scale(1)" }]; o.duration = 240; }
+    else { a = [{ opacity: 1 }, { opacity: 0 }]; n = [{ opacity: 0, transform: "scale(.99)" }, { opacity: 1, transform: "scale(1)" }]; o.duration = 185; }
     if (mode === "pop" || mode === "down") old.style.zIndex = 3;
     old.style.pointerEvents = "none";
-    old.animate(a, o);
-    const an = el.animate(n, { duration: o.duration, easing: ease });
-    const done = () => { if (old.parentNode && old !== current) old.remove(); };
-    an.onfinish = done;
-    // safety net: browsers pause animations in background tabs, so finish them anyway
-    setTimeout(() => { try { if (an.playState !== "finished") an.finish(); } catch (e) { /* ignore */ } done(); }, o.duration + 150);
+    const leave = old.animate(a, o), arrive = el.animate(n, o);
+    let cleaned = false;
+    const finish = () => {
+      if (cleaned) return;
+      cleaned = true;
+      leave.cancel(); arrive.cancel(); old.remove();
+      if (transition === finish) transition = null;
+    };
+    transition = finish;
+    arrive.onfinish = finish;
   }
   function saveScroll() { const e = top(); if (e && current) { const b = $(".body", current); if (b) e.scroll = b.scrollTop; } }
   function go(id, p, mode) { saveScroll(); stack.push({ id: id, p: p || {}, modal: mode === "up" }); show(mode || "push"); }
@@ -1073,10 +1084,14 @@
     const j = e.target.closest("[data-jump]");
     if (j) { jump(j.dataset.jump); body.classList.remove("drawer-open"); }
   });
+  let lastScreen;
   function onScreen(id) {
     $$('[data-ctl="role"]').forEach((b) => { const on = b.dataset.role === S.role; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     const s = SCREENS.find((x) => x.id === id); if (!s) return;
-    $$("[data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === id));
+    if (id === lastScreen) return;
+    lastScreen = id;
+    $$(".screen-nav button.on").forEach(b => b.classList.remove("on"));
+    $$('.screen-nav [data-jump="'+id+'"]').forEach(b => b.classList.add("on"));
     const cap = $("#caption");
     if (cap) cap.innerHTML = '<button class="cap-arrow" data-step="-1" aria-label="Previous screen">' + ic("chev-l") + '</button><div class="cap-t"><b><span class="cap-n">' + num(id) + ".</span> " + s.title + '</b><span>(' + s.sub + ')</span><p class="cap-what">' + s.what + '</p></div><button class="cap-arrow" data-step="1" aria-label="Next screen">' + ic("chev-r") + "</button>";
     try { history.replaceState(null, "", "#" + id); } catch (e) { /* ignore */ }
@@ -1099,13 +1114,7 @@
   window.addEventListener("resize", fit);
 
   function setHints(on) { appEl.classList.toggle("hints", on); $$('[data-ctl="hints"]').forEach((b) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
-  function setPresent(on) {
-    body.classList.toggle("present", on);
-    $$('[data-ctl="present"]').forEach((b) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) { /* optional */ }
-    setTimeout(fit, 60);
-  }
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && body.classList.contains("present")) setPresent(false); setTimeout(fit, 60); });
+  function setPresent() { window.AskidanEvent?.start(); }
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-ctl]"); if (!c) return;
     const k = c.dataset.ctl;
@@ -1116,7 +1125,7 @@
     if (k === "drawer") body.classList.toggle("drawer-open");
   });
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.target.closest("input,textarea,select,[contenteditable]") || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
     if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
     else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
     else if (e.key === "Escape") { if ($("#sheet").classList.contains("show")) closeSheet(); else if (body.classList.contains("present")) setPresent(false); else body.classList.remove("drawer-open"); }
