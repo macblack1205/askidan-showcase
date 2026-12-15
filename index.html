@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112721">
+<title>Askıda’n · A neighborhood donation story</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/show.css">
+<body>
+<video id="landscape" autoplay muted playsinline loop poster="media/ferry.jpg" src="media/ferry.mp4"></video>
+<header>
+<button id="brand" aria-label="Askıda’n home"></button>
+<nav><button id="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>Chapters</button>
+<button id="pause" title="Pause background" aria-label="Pause background"></button>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
+</header>
+<main>
+<section id="intro">
+<div class="label">Kadıköy &nbsp; / &nbsp; Istanbul</div>
+<h1>Askıda’n</h1>
+<p>A neighborhood tradition of sharing bread,<br> reimagined for the things we no longer use.</p>
+<div class="actions"><button class="primary" id="start">Start the demo <span>→</span></button><button id="film"><i></i> Play the film</button></div>
+</section>
+<section id="story" hidden>
+<div id="copy" aria-live="polite"><div class="label" id="chapter"></div><h2 id="headline"></h2><p id="line"></p></div>
+<div id="device"><iframe title="Interactive Askıda’n demo" id="screen"></iframe></div>
+</section>
+<section id="last" hidden>
+<div><div class="label">Team 5 · CORE0109.1 · Fall 2026</div>
+<h2>Try Askıda’n</h2><p>Scan to explore the prototype on your phone.</p>
+<div class="actions"><a class="primary" href="https://macblack1205.github.io/group-project/" target="_blank" rel="noopener">Open prototype ↗</a><button id="again">Replay demo</button></div></div>
+<a href="https://macblack1205.github.io/group-project/"><img width="280" src="media/qr.png" alt="QR code for the original Askıda’n prototype"></a>
+</section>
+</main>
+<footer>
+<div id="credit">Team 5 · CORE0109.1 · Fall 2026</div>
+<button id="teaser"><b><i></i></b><span>Watch the short<small>00:20</small></span></button>
+<div id="controls" hidden><span id="count"></span><div id="rail"></div><button id="prev" aria-label="Previous chapter">←</button><button id="next" aria-label="Next chapter">→</button></div>
+</footer>
+<dialog id="contents"><button class="close" aria-label="Close">×</button><h3>Chapters</h3><div id="links"></div><a href="app.html">Explore freely ↗</a></dialog>
+<dialog id="cinema"><button class="close" aria-label="Close video">×</button><video controls playsinline id="player"></video></dialog>
+<script src="js/art.js"></script>
+<script src="js/show.js"></script>
+</body></html>
