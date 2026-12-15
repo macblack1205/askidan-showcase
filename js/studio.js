@@ -16,16 +16,13 @@ const watch=$('#watch'),video=$('#watch video'),scan=$('#scan');
 const films={edit:'edit','the-coat':'the-coat',parallel:'parallel',en:'askidan-piano-EN',tr:'askidan-piano-TR',classic:'film'};
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
-const selected=()=>read('askidan-finale')||'edit';
-const filmChoices=[['edit','The edit','0:15 · Vertical'],['the-coat','The coat','0:37 · Cinema'],['parallel','Two strangers','0:24 · Vertical'],['en','The full story','1:20 · English'],['tr','Askıda’n','1:20 · Türkçe']];
-window.askidaFilms={films,selected};
+const filmChoices=[['en','Askıda’n · Piano','1:20 · English'],['tr','Askıda’n','1:20 · Türkçe'],['edit','The edit','0:15 · Vertical'],['the-coat','The coat','0:37 · Cinema'],['parallel','Two strangers','0:24 · Vertical']];
+window.askidaFilms={films};
 const menu=document.createElement('div');
 menu.className='film-options';
-menu.innerHTML=filmChoices.map(([key,label,time])=>'<button data-watch="'+key+'">'+ic('play')+'<b>'+label+'</b><small>'+time+'</small></button>').join('')+'<button data-watch="classic">'+ic('play')+'<b>Original score</b><small>1:20 · English</small></button><label>Presentation finale<select id="filmChoice">'+filmChoices.map(([key,label,time])=>'<option value="'+key+'">'+label+' · '+time.slice(0,4)+'</option>').join('')+'</select></label>';
-const choice=menu.querySelector('select');choice.value=selected();
-choice.onchange=()=>{write('askidan-finale',choice.value);window.askidaFilms.selected=()=>choice.value};
+menu.innerHTML=filmChoices.map(([key,label,time])=>'<button data-watch="'+key+'">'+ic('play')+'<b>'+label+'</b><small>'+time+'</small></button>').join('')+'<button data-watch="classic">'+ic('play')+'<b>Original score</b><small>1:20 · English</small></button>';
 function play(key){
- if(!films[key])key='edit';
+ if(!films[key])key='en';
  watch.classList.toggle('tall',['edit','parallel'].includes(key));watch.showModal();
  video.src='media/'+films[key]+'.mp4';video.play().catch(()=>{});
 }
@@ -45,7 +42,7 @@ document.addEventListener('click',e=>{
 });
 const mobile=matchMedia('(max-width:760px)'),small=matchMedia('(max-width:999px)');
 let mode='guide',last='',frame=0;
-details.innerHTML='<div id="info"></div><div id="extras"><section id="near"><h4 class="nearby">'+ic('pin')+' Nearby listings <button data-jump="explore">See all →</button></h4><div class="samples"></div><small>Demo listings · Illustrative photos</small></section><button class="movie" data-watch="edit">'+ic('play')+'<span>Watch the edit<small>Askıda’n · 15 sec</small></span>'+ic('expand')+'</button><div class="more-actions"><button data-qr>'+ic('grid')+' QR code</button><button data-ctl="present">'+ic('play')+' Present</button></div><details class="film-library"><summary>Compare films &amp; choose finale</summary></details></div><div class="mobilelist"></div>';
+details.innerHTML='<div id="info"></div><div id="extras"><section id="near"><h4 class="nearby">'+ic('pin')+' Nearby listings <button data-jump="explore">See all →</button></h4><div class="samples"></div><small>Demo listings · Illustrative photos</small></section><button class="movie" data-watch="en">'+ic('play')+'<span>Watch the film<small>Askıda’n · 1:20</small></span>'+ic('expand')+'</button><div class="more-actions"><button data-qr>'+ic('grid')+' QR code</button><button data-ctl="present">'+ic('play')+' Present</button></div><details class="film-library"><summary>Compare films</summary></details></div><div class="mobilelist"></div>';
 $('.film-library').append(menu);
 function list(){
  if(small.matches&&!$('.mobilelist .screen-nav')){
@@ -74,7 +71,7 @@ function render(){
  const content=$('#info');
  let html='<div class="meter"><span>'+String(i+1).padStart(2,'0')+' / '+A.SCREENS.length+'</span> '+A.GROUPS[s.group]+'</div><h2>'+s.title.replace(' Screen','')+'</h2>';
  if(mode==='films'){
-   html='<div class="meter">Team 5 · Film library</div><h2>Choose a cut</h2><p>Preview a film, then choose which one plays at the end of the presentation.</p><div id="filmsHere"></div><button class="journey-link" data-ctl="present">'+ic('play')+' Start presentation</button><button class="full-film" data-qr>Show QR code</button>';
+   html='<div class="meter">Team 5 · Askıda’n</div><h2>Film library</h2><p>The live walkthrough ends with the English piano film. Preview any version here.</p><div id="filmsHere"></div><button class="journey-link" data-ctl="present">'+ic('play')+' Start presentation</button><button class="full-film" data-qr>Show QR code</button>';
  }else if(mode==='guide'){
   html+='<p>'+s.what+'</p>'+(i===0?'<button class="journey-link" data-jump="journey">'+ic('truck')+' Try the six-step handoff '+ic('arrow-r')+'</button><h4>Try a demo account</h4>'+['Mert Yılmaz','Ayşe T.'].map((n,j)=>'<button class="persona" data-ctl="role" data-role="'+(j?'donor':'recipient')+'"><i></i><span><b>'+n+'</b><small>'+(j?'Donor · Share an item':'Recipient · Find an item')+'</small></span>'+ic('arrow-r')+'</button>').join(''):
   '<h4>Try it on the phone</h4>'+s.try.map(t=>'<div class="task">'+ic('pointer')+'<span>'+t+'</span></div>').join('')+'<details><summary>Why it matters</summary><p>'+s.why+'</p></details>');

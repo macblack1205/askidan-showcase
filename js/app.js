@@ -99,8 +99,17 @@
       ],
     };
   }
-  let S = LS.get(KEY) || freshState();
-  function save() { LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: i.photo?.startsWith("items/") ? i.photo : null })) })); }
+  // Each presentation stop gets an independent, disposable copy of the demo.
+  const stage = window.parent !== window && new URLSearchParams(location.search).get("stage");
+  let S = stage ? freshState() : LS.get(KEY) || freshState();
+  if (stage === "item" || stage === "donate") {
+    S.requests = S.requests.filter(r => r.item !== "jacket");
+    S.inc = S.inc.filter(r => r.item !== "jacket");
+    delete S.list.jacket;
+    S.threads = S.threads.filter(t => t.item !== "jacket");
+    S.dthreads = S.dthreads.filter(t => t.item !== "jacket");
+  }
+  function save() { if (stage) return; LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: i.photo?.startsWith("items/") ? i.photo : null })) })); }
 
   const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0, agree: false });
   let ui = freshUI();
@@ -214,7 +223,7 @@
   };
 
 
-  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch="edit">'+ic("play")+' Watch the edit</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
+  R.welcome = () => '<div class="body welcome"><div class="poster"><button class="mini-play" data-watch="en">'+ic("play")+' Watch the film</button></div><div class="welcome-base"><div class="w-top"><div class="w-name">'+'<img class="logo" src="media/tag.png" alt="">'+'Askıda’n</div><p class="w-tag">Share today. Support tomorrow.</p></div><div class="w-cta"><button class="btn" data-act="guest">Explore nearby '+ic("arrow-r")+'</button><div><button data-go="login">Log in</button><button data-go="signup">Create account</button></div><button class="journey-start" data-go="journey">Try the six-step handoff →</button></div></div></div>';
   R.login = () => hdr("") + '<div class="body form-body">' +
     '<h2 class="big">Welcome back</h2><p class="mut lead">Log in to share and request items in your neighborhood.</p>' +
     '<label class="fld"><span>Email or phone</span><input id="lg-email" type="email" value="mert@askida.app" autocomplete="off"></label>' +
@@ -902,7 +911,7 @@
       const it = itemById(t.dataset.id), c = check(it);
       if (!c.ok) { toast(c.msg); return; }
       const msg = $("#reqMsg") ? $("#reqMsg").value.trim() : "";
-      const r = { id: "r" + Date.now().toString(36), item: it.id, status: "pending", when: "Today", private: ui.priv, point: ui.pickup === 0 ? pointFor(it) : "Meet the donor nearby", code: "AS-" + (1000 + Math.floor(Math.random() * 9000)), note: msg };
+      const r = { id: "r" + Date.now().toString(36), item: it.id, status: "pending", when: "Today", private: ui.priv, point: ui.pickup === 0 ? pointFor(it) : "Meet the donor nearby", code: stage && it.id === "jacket" ? "AS-4821" : "AS-" + (1000 + Math.floor(Math.random() * 9000)), note: msg };
       S.requests.unshift(r); save();
       stack.pop(); go("requested", { rid: r.id });
       scheduleAccept(r.id);
@@ -1031,7 +1040,7 @@
     const lastReq = S.requests.find((r) => r.item) || S.requests[0];
     const map = {
       journey: [["welcome"],["journey"]], welcome: [["welcome"]], login: [["welcome"], ["login"]], signup: [["welcome"], ["signup"]], terms: [["welcome"], ["signup"], ["terms", { from: "signup" }]], verify: [["welcome"], ["signup"], ["verify"]],
-      home: [["home"]], explore: [["explore"]], item: [["home"], ["item", { id: "sweater" }]],
+      home: [["home"]], explore: [["explore"]], item: [["home"], ["item", { id: stage === "item" ? "jacket" : "sweater" }]],
       request: [["home"], ["item", { id: req.id }], ["request", { id: req.id }]], requested: [["home"], ["requested", { rid: lastReq.id }]],
       donate: [["home"], ["donate", {}, true]], donated: [["home"], ["donated", { did: S.donations[0].id }]],
       tracking: [["profile"], ["tracking"]], messages: [["messages"]], chat: [["messages"], ["chat", { t: "t1" }]],
@@ -1059,7 +1068,7 @@
     reset([[homeId()]]);
     toast(r === "donor" ? "Donor view: you are Ayşe now" : "Recipient view: you are Mert now");
   }
-  function resetDemo() { LS.del(KEY); S = freshState(); ui = freshUI(); jump(top() ? top().id : "welcome"); toast("Demo data reset"); }
+  function resetDemo() { if (!stage) LS.del(KEY); S = freshState(); ui = freshUI(); jump(top() ? top().id : "welcome"); toast("Demo data reset"); }
 
   // resume pending simulations after a reload
   S.requests.forEach((r) => { if (r.status === "pending") scheduleAccept(r.id); });
@@ -1137,7 +1146,21 @@
   /* ---------- Boot ---------- */
   buildNav();
   setMobile();
-  const start = location.hash.slice(1);
+  if (stage) {
+    body.classList.add("on-stage");
+    if (stage === "donate") {
+      const {title,photo,desc,hood,cat,qty,cond} = itemById("jacket");
+      ui.draft = {...newDraft(), title, photo, desc, hood, cat, qty, cond, step:3, ok:true};
+    }
+    window.addEventListener("keydown", e => {
+      const key=e.key.toLowerCase();
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea,select,[contenteditable]") && key!=="escape") return;
+      if (!["arrowleft","arrowright","pageup","pagedown","home","end","p","f","escape"].includes(key)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) parent.postMessage({type:"askidan-stage",key}, "*");
+    },true);
+  }
+  const start = stage || location.hash.slice(1);
   jump(R[start] ? start : "welcome", "none");
   fit();
   setTimeout(fit, 300);
