@@ -171,11 +171,9 @@ window.ART = (function () {
   }
 
   /* ---------- Brand + scene art ---------- */
-  function logo(heart) {
-    return `<svg viewBox="0 0 64 46" class="logo" aria-hidden="true" focusable="false">
-      <path d="M32 15v-3.2c0-1.6 1-2.4 2.3-3.2 2.2-1.4 3.2-2.6 3.2-4.3a5.5 5.5 0 0 0-11 .3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M32 15 5.3 35c-2.3 1.7-1.3 4.2 1.5 4.2h50.4c2.8 0 3.8-2.5 1.5-4.2z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M32 33.2l-5-4.9a3.2 3.2 0 0 1 5-3.9 3.2 3.2 0 0 1 5 3.9z" fill="none" stroke="${heart || "currentColor"}" stroke-width="2.3" stroke-linejoin="round"/></svg>`;
+  /* brand tag, light version for dark backgrounds */
+  function logo() {
+    return '<svg viewBox="0 0 400 400" class="logo" aria-hidden="true" focusable="false"><image href="media/tag-light.png" width="400" height="400"/></svg>';
   }
   function welcome() {
     return `<svg viewBox="0 0 260 200" aria-hidden="true" focusable="false">

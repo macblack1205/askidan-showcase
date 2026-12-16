@@ -1,13 +1,13 @@
 // Restricted to the Askıda’n showcase. The main film survives shell revisions.
 const prefix='askidan-showcase-shell-';
-const shell=prefix+'5.0';
+const shell=prefix+'5.1';
 const videos='askidan-showcase-media-230918a1';
 const url=path=>new URL(path,self.registration.scope).href;
 const film=url('media/askidan-piano-EN.mp4');
 const bytes=61467133;
 const files=[
  "app.html",
- "css/event.css?v=5",
+ "css/event.css?v=6",
  "css/studio.css?v=3",
  "css/styles.css",
  "fonts/Fraunces-mini-latin-ext.woff2",
@@ -44,9 +44,9 @@ const files=[
  "items/textbooks.webp",
  "items/winter-coat.jpg",
  "js/app.js?v=5",
- "js/art.js",
+ "js/art.js?v=6",
  "js/data.js?v=3",
- "js/event.js?v=5",
+ "js/event.js?v=6",
  "js/offline.js?v=5",
  "js/studio.js?v=5",
  "media/autumn.webp",
@@ -74,6 +74,7 @@ const files=[
  "media/shore.jpg",
  "media/street-small.webp",
  "media/street.jpg",
+ "media/tag-light.png",
  "media/tag.png"
 ];
 const urls=new Map(files.map(f=>[url(f).split('?')[0],url(f)]));

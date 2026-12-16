@@ -53,7 +53,7 @@
 .evtop,.evfoot,.evbrand,.evtools,.evbody,.evlabel,.evcta,.endActions,.ticket div,.listing-note,.event-item{display:flex;align-items:center}
 .evtop,.evfoot{justify-content:space-between;gap:20px}
 .evbrand{font:600 clamp(22px,2.2vw,40px) Fraunces;letter-spacing:-.05em;gap:10px}
-.evbrand img{width:1.18em;filter:brightness(0) invert(96%) sepia(15%)}
+.evbrand img{width:1.18em}
 .evtools{gap:10px}
 .evtools button,.evfoot>button{border:1px solid #ffffff61;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;background:#0c2a1c38}
 .evtools button:hover,.evfoot>button:not(:disabled):hover{background:#ffffff38}
