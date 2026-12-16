@@ -44,7 +44,7 @@ function fitPhone(){
 new ResizeObserver(fitPhone).observe(body);
 function stopFilm(){
  const film=q('.finale');
- if(film){film.onended=null;film.pause();film.removeAttribute('src');film.load()}
+ if(film){film.onended=null;film.onerror=null;film.pause();film.removeAttribute('src');film.load()}
 }
 function credits(){
  root.dataset.mode='credits';
@@ -55,6 +55,13 @@ function showFilm(){
  body.innerHTML='<video class="finale" aria-label="Askıda’n · English piano film" playsinline controls></video><button class="skip-film" data-ev="next">Go to live demo '+icon('arrow-r')+'</button>';
  const film=q('.finale');
  film.src='media/'+window.askidaFilms.films.en+'.mp4';
+ film.onerror=()=>{
+  if(!film.isConnected)return;
+  film.onerror=null;
+  film.setAttribute('aria-label','Askıda’n · Türkçe piyano filmi');
+  film.src='media/'+window.askidaFilms.films.tr+'.mp4';
+  film.play().catch(()=>{});
+ };
  film.onended=()=>draw(cinema+1);
  film.focus({preventScroll:true});
  film.onpause=()=>root.classList.remove('playing');
@@ -80,7 +87,7 @@ function draw(n){
  if(mode==='credits'){credits();return}
  root.dataset.mode=views?'tour':'intro';
  const toggles=views?'<div class="view-switch" role="group" aria-label="Change the live screen">'+views.map(([id,name])=>'<button data-demo="'+id+'">'+name+'</button>').join('')+'</div>':'';
- const phone=views?'<div class="live-device"><iframe title="Interactive demo · '+label+'" src="index.html?v=5&amp;stage='+views[0][0]+'"></iframe></div>':'';
+ const phone=views?'<div class="live-device"><iframe title="Interactive demo · '+label+'" src="index.html?v=7&amp;stage='+views[0][0]+'"></iframe></div>':'';
  body.innerHTML='<div class="evcopy" aria-live="polite"><div class="evlabel">'+label+'</div><h1>'+title+'</h1><p>'+copy+'</p>'+toggles+'<button class="evcta" data-ev="next">'+cta+icon(n===cinema-1?'play':'arrow-r')+'</button></div>'+phone;
  if(views){markView(views[0][0]);fitPhone()}
  if(!reduced.matches)q('.evcopy').animate([{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'});

@@ -1,10 +1,12 @@
 // Restricted to the Askıda’n showcase. The main film survives shell revisions.
 const prefix='askidan-showcase-shell-';
-const shell=prefix+'5.1';
-const videos='askidan-showcase-media-230918a1';
+const shell=prefix+'5.2';
+const previous='askidan-showcase-media-230918a1';
+const videos='askidan-showcase-media-0e31cc89';
 const url=path=>new URL(path,self.registration.scope).href;
-const film=url('media/askidan-piano-EN.mp4');
-const bytes=61467133;
+const english=url('media/askidan-piano-EN.mp4');
+const film=url('media/askidan-piano-TR.mp4');
+const bytes=61413224;
 const files=[
  "app.html",
  "css/event.css?v=6",
@@ -15,7 +17,7 @@ const files=[
  "fonts/PlusJakartaSans-mini-latin-ext.woff2",
  "fonts/PlusJakartaSans-mini-latin.woff2",
  "fonts/quick.css",
- "index.html?v=5",
+ "index.html?v=7",
  "items/backpack.jpg",
  "items/backpack.webp",
  "items/bike.jpg",
@@ -43,12 +45,12 @@ const files=[
  "items/textbooks.jpg",
  "items/textbooks.webp",
  "items/winter-coat.jpg",
- "js/app.js?v=5",
+ "js/app.js?v=7",
  "js/art.js?v=6",
  "js/data.js?v=3",
- "js/event.js?v=6",
+ "js/event.js?v=7",
  "js/offline.js?v=5",
- "js/studio.js?v=5",
+ "js/studio.js?v=7",
  "media/autumn.webp",
  "media/both.jpg",
  "media/bread.jpg",
@@ -78,7 +80,7 @@ const files=[
  "media/tag.png"
 ];
 const urls=new Map(files.map(f=>[url(f).split('?')[0],url(f)]));
-urls.set(url('./'),url('index.html?v=5'));
+urls.set(url('./'),url('index.html?v=7'));
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(shell);
@@ -128,7 +130,7 @@ self.addEventListener('message',event=>{
 
 // MP4 players seek with byte ranges, including on an offline reload.
 async function video(request){
- const saved=await caches.match(film,{cacheName:videos});
+ const saved=await caches.match(request.url,{cacheName:request.url===english?previous:videos});
  if(!saved)return fetch(request);
  const range=request.headers.get('range');
  if(!range)return saved;
@@ -146,8 +148,8 @@ async function video(request){
 self.addEventListener('fetch',event=>{
  const r=event.request;
  if(r.method!=='GET')return;
- if(r.url===film){event.respondWith(video(r));return}
- const target=urls.get(r.url.split('?')[0]);
+ if(r.url===film||r.url===english){event.respondWith(video(r));return}
+ const target=urls.get(r.url.split(/[?#]/)[0]);
  if(!target)return;
  event.respondWith(caches.match(target,{cacheName:shell}).then(hit=>hit||fetch(r)));
 });
